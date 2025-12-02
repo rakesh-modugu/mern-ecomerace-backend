@@ -4,7 +4,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const User = require("../models/User");
 const sendEmail = require("../utils/sendEmail");
-const auth = require("../middleware/auth"); // Auth middleware import cheyyali
+const auth = require("../middleware/auth"); // Auth middleware import
 
 const router = express.Router();
 
@@ -13,7 +13,6 @@ const router = express.Router();
 // ===============================
 router.post("/checkout", auth, async (req, res) => {
   try {
-    // Security Fix: userId ni token nundi tiskovali (middleware dwara)
     const userId = req.user.userId;
 
     const cart = await Cart.findOne({ userId });
@@ -22,7 +21,6 @@ router.post("/checkout", auth, async (req, res) => {
       return res.status(400).json({ message: "Cart is empty" });
     }
 
-    // Order items prepare cheyyadam
     const orderItems = [];
     let totalAmount = 0;
 
@@ -39,21 +37,20 @@ router.post("/checkout", auth, async (req, res) => {
       }
     }
 
-    // Order Create cheyyadam
     const order = await Order.create({
       userId,
       items: orderItems,
       totalAmount
     });
 
-    // Cart clear cheyyadam
+    // Cart clear
     cart.items = [];
     await cart.save();
 
     // ===============================
     // EMAIL SENDING (SAFE MODE)
     // ===============================
-    // Ikkada try-catch pettam. Email fail ayina, order success response veltundi.
+    // checking for email sending errors or not use try-catch
     try {
       const user = await User.findById(userId);
       const emailHTML = `
@@ -68,7 +65,6 @@ router.post("/checkout", auth, async (req, res) => {
       console.log("Email sent successfully to:", user.email);
     } catch (emailErr) {
       console.log("Warning: Email sending failed, but order is placed.", emailErr.message);
-      // Server crash avvadu, just console lo error chupistundi.
     }
 
     res.json({

@@ -11,20 +11,20 @@ router.post("/", async (req, res) => {
 
     // Basic validation
     if (!name || !email || !password) {
-      return res.status(400).json({ message: "Name, email, password anni kavali" });
+      return res.status(400).json({ message: "Name, email," });
     }
 
-    // Email already undemo check chestunna
+    // Email already there
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: "Ee email tho already user unnaru" });
+      return res.status(400).json({ message: "this email already user are there" });
     }
 
-    // Password ni hash chestunna (Security kosam)
+    // Password  hash 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Kotha user ni create chestunna
+    // creating a new User
     const newUser = await User.create({
       name,
       email,
